@@ -1,39 +1,46 @@
-<!--
-This README describes the package. If you publish this package to pub.dev,
-this README's contents appear on the landing page for your package.
-
-For information about how to write a good package README, see the guide for
-[writing package pages](https://dart.dev/tools/pub/writing-package-pages).
-
-For general information about developing packages, see the Dart guide for
-[creating packages](https://dart.dev/guides/libraries/create-packages)
-and the Flutter guide for
-[developing packages and plugins](https://flutter.dev/to/develop-packages).
--->
-
-TODO: Put a short description of the package here that helps potential users
-know whether this package might be useful for them.
-
-## Features
-
-TODO: List what your package can do. Maybe include images, gifs, or videos.
-
-## Getting started
-
-TODO: List prerequisites and provide or point to information on how to
-start using the package.
-
-## Usage
-
-TODO: Include short and useful examples for package users. Add longer examples
-to `/example` folder.
+BCS serializer deserializer
+Easy to use
 
 ```dart
-const like = 'sample';
+
+class _AnyPublicKeySerializer implements BCSSerializer<AnyPublicKey> {
+  const _AnyPublicKeySerializer._();
+
+  @override
+  AnyPublicKey deserializeIn(Deserializer deserializer) {
+    final variant = deserializer.deserializeUleb128AsU32();
+    if (variant == AnyPublicKeyVariant.keyless._underline) {
+      final keyless = KeylessPublicKey.bcsSerializer.deserializeIn(
+        deserializer,
+      );
+      return AnyPublicKey(variant: AnyPublicKeyVariant.keyless, key: keyless);
+    } else if (variant == AnyPublicKeyVariant.ed25519._underline) {
+      final ed25519 = Ed25519PublicKey.bcsSerializer.deserializeIn(
+        deserializer,
+      );
+      return AnyPublicKey(variant: AnyPublicKeyVariant.ed25519, key: ed25519);
+    }
+    throw UnimplementedError();
+  }
+
+  @override
+  void serializeIn(Serializer serializer, AnyPublicKey value) {
+    serializer.serializeU32AsUleb128(value.variant._underline);
+    if (value.variant == AnyPublicKeyVariant.keyless) {
+      KeylessPublicKey.bcsSerializer.serializeIn(
+        serializer,
+        value.key as KeylessPublicKey,
+      );
+    } else if (value.variant == AnyPublicKeyVariant.ed25519) {
+      Ed25519PublicKey.bcsSerializer.serializeIn(
+        serializer,
+        value.key as Ed25519PublicKey,
+      );
+    } else {
+      throw UnimplementedError();
+    }
+  }
+}
+
+
 ```
-
-## Additional information
-
-TODO: Tell users more about the package: where to find more information, how to
-contribute to the package, how to file issues, what response they can expect
-from the package authors, and more.

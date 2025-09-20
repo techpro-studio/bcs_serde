@@ -1,7 +1,8 @@
 name: bcs_serde
 description: "BCS serialization deserialization package"
 version: 0.0.1
-homepage:
+homepage: https://github.com/techpro-studio/bcs_serde
+repository: https://github.com/techpro-studio/bcs_serde
 
 environment:
   sdk: ^3.9.0
